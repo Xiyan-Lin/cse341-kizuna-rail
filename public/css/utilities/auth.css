@@ -1,0 +1,6 @@
+.auth-panel { max-width: 34rem; margin: 2rem auto; padding: 1.5rem; border: 1px solid #aaa; border-radius: .5rem; }
+.auth-panel form { display: grid; gap: 1rem; }
+.auth-panel label { display: grid; gap: .25rem; }
+.auth-panel input:not([type=hidden]) { width: 100%; padding: .55rem; border: 1px solid #aaa; border-radius: .25rem; }
+.auth-panel button { padding: .65rem 1rem; cursor: pointer; }
+.auth-panel [role=alert] { color: #b42318; }

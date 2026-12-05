@@ -5,7 +5,7 @@ const definition = {
     "info": {
         "title": "Kizuna Rail API",
         "version": "1.0.0",
-        "description": "W03 independent Trips feature"
+        "description": "Kizuna Rail Trips and Core Authentication"
     },
     "servers": [
         {
@@ -87,6 +87,14 @@ const definition = {
                         "type": "string"
                     }
                 }
+            }
+        },
+        "securitySchemes": {
+            "sessionCookie": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "kizuna.sid",
+                "description": "Sign in at /login in the same browser before executing protected requests."
             }
         }
     }

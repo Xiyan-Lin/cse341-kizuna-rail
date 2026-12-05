@@ -1,3 +1,4 @@
+import { seedRoles } from './roles.js';
 import trips from './seeds/trips.json' with { type: 'json' };
 import schedules from './seeds/schedules.json' with { type: 'json' };
 import stations from './seeds/stations.json' with { type: 'json' };
@@ -22,6 +23,8 @@ const initializeDatabase = async (db) => {
     await collection.deleteMany({});
     await collection.insertMany(documents);
   }
+
+  await seedRoles();
 
   const confirmations = db.collection('confirmations');
   await confirmations.deleteMany({});
