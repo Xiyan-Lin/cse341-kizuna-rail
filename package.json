@@ -5,7 +5,10 @@
     "express": "^5.1.0",
     "mongodb": "^7.5.0",
     "mongoose": "^8.19.0",
-    "swagger-ui-express": "^5.0.1"
+    "swagger-ui-express": "^5.0.1",
+    "express-session": "^1.18.2",
+    "bcrypt": "^6.0.0",
+    "connect-mongo": "^5.1.0"
   },
   "scripts": {
     "db:import": "node --env-file=.env src/db/import.js",
@@ -17,7 +20,9 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "swagger": "node swagger.js",
-    "test:catalog": "node --test checks/trip-catalog.node-test.mjs"
+    "test:catalog": "node --test checks/trip-catalog.node-test.mjs",
+    "db:roles": "node --env-file=.env src/db/seed-roles.js",
+    "db:admin": "node --env-file=.env src/db/create-admin.js"
   },
   "type": "module",
   "version": "1.0.0",

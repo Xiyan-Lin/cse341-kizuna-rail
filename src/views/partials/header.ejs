@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= title %></title>
     <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/utilities/auth.css">
     <script src="/js/main.js"></script>
     <% if (NODE_ENV.includes('dev')) { %>
         <script>
@@ -38,6 +39,11 @@
                     <li><a href="/trips">Trips</a></li>
                     <li><a href="/trains">Trains</a></li>
                     <li><a href="/about">About</a></li>
+                    <% if (user) { %>
+                        <li><a href="<%= user.role === 'admin' ? '/admin' : '/account' %>">Account</a></li>
+                    <% } else { %>
+                        <li><a href="/login">Login</a></li><li><a href="/register">Register</a></li>
+                    <% } %>
                     <li><a href="/404">404</a></li>
                     <li><a href="/500">500</a></li>
                 </ul>

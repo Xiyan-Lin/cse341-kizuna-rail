@@ -1,4 +1,8 @@
 import express from 'express';
+import session from 'express-session';
+import MongoStore from 'connect-mongo';
+import { randomBytes } from 'node:crypto';
+import { loadSessionUser } from './src/middleware/auth.js';
 import Path from 'path';
 import { fileURLToPath } from 'url';
 import pkg from './package.json' with { type: 'json' };
@@ -10,7 +14,12 @@ import routes from './src/routes/router.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = Path.dirname(__filename);
 
+const createApp = ({ store, secure = false, trustProxy = false, secret = process.env.SESSION_SECRET } = {}) => {
 const app = express();
+if (trustProxy) app.set('trust proxy', 1);
+if (!secret && process.env.NODE_ENV !== 'test') throw new Error('SESSION_SECRET is required.');
+const sessionSecret = secret || randomBytes(32).toString('hex');
+
 
 // Add version info to res.locals for access in templates.
 app.use((req, res, next) => {
@@ -28,6 +37,17 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 app.use(globalMiddleware);
+app.use((req, res, next) => {
+    res.locals.user = null;
+    res.locals.csrfToken = '';
+    next();
+});
+app.use(session({
+    name: 'kizuna.sid', secret: sessionSecret, store,
+    resave: false, saveUninitialized: false, rolling: true,
+    cookie: { httpOnly: true, sameSite: 'lax', secure, maxAge: 60 * 60 * 1000 }
+}));
+app.use(loadSessionUser);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use('/', routes);
 
@@ -41,6 +61,7 @@ app.use((req, res, next) => {
 // Render the appropriate error page.
 app.use((err, req, res, next) => {
     const status = err.status || 500;
+    if (req.path.startsWith('/api/')) return res.status(status).json({ error: status === 404 ? 'Not found' : 'Request failed' });
     const template = status === 404 ? '404' : '500';
     const context = {
         title: status === 404 ? 'Page Not Found' : 'Server Error',
@@ -51,4 +72,15 @@ app.use((err, req, res, next) => {
     return res.status(status).render(`errors/${template}`, context);
 });
 
+return app;
+};
+const app = process.env.NODE_ENV === 'test' ? createApp() : undefined;
+export const createServerApp = (client, dbName) => {
+    const secure = process.env.NODE_ENV === 'production';
+    return createApp({
+        store: MongoStore.create({ client, dbName, collectionName: 'sessions' }),
+        secure, trustProxy: secure && process.env.TRUST_PROXY === '1'
+    });
+};
 export default app;
+

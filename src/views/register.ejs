@@ -1,0 +1,15 @@
+<%- include('./partials/header') %>
+<section class="auth-panel">
+    <h1><%= title %></h1>
+    <% if (error) { %><p role="alert"><%= error %></p><% } %>
+    <form method="post" action="/register">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Display name <input name="displayName" maxlength="100" required autocomplete="name"></label>
+        <label>Username <input name="username" minlength="3" maxlength="40" required autocomplete="username"></label>
+        <label>Email <input type="email" name="email" maxlength="254" required autocomplete="email"></label>
+        <label>Password <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+        <button type="submit">Register</button>
+    </form>
+    <p><a href="/login">Already have an account? Sign in</a></p>
+</section>
+<%- include('./partials/footer') %>
