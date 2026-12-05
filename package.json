@@ -8,7 +8,7 @@
     "swagger-ui-express": "^5.0.1",
     "express-session": "^1.18.2",
     "bcrypt": "^6.0.0",
-    "connect-mongo": "^5.1.0"
+    "connect-mongo": "^6.0.0"
   },
   "scripts": {
     "db:import": "node --env-file=.env src/db/import.js",
