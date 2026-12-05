@@ -18,6 +18,13 @@ const login = async (agent, input = customer) => {
 };
 
 describe('W04 Core Authentication', () => {
+    test('guest home and error pages render without a session', async () => {
+        const home = await request(app).get('/');
+        expect(home.status).toBe(200);
+        expect(home.text).toContain('href="/login"');
+        expect((await request(app).get('/not-a-real-page')).status).toBe(404);
+        expect((await request(app).get('/500')).status).toBe(500);
+    });
     test('seeds both roles', async () => expect((await Role.find({})).map((role) => role.name).sort()).toEqual(['admin','customer']));
     test('registration hashes password and ignores supplied admin role', async () => {
         const agent = request.agent(app);

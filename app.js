@@ -16,6 +16,10 @@ const __dirname = Path.dirname(__filename);
 
 const createApp = ({ store, secure = false, trustProxy = false, secret = process.env.SESSION_SECRET } = {}) => {
 const app = express();
+// Defaults also apply when a request fails before authentication middleware.
+app.locals.user = null;
+app.locals.csrfToken = '';
+app.locals.NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
 if (trustProxy) app.set('trust proxy', 1);
 if (!secret && process.env.NODE_ENV !== 'test') throw new Error('SESSION_SECRET is required.');
 const sessionSecret = secret || randomBytes(32).toString('hex');
@@ -61,6 +65,7 @@ app.use((req, res, next) => {
 // Render the appropriate error page.
 app.use((err, req, res, next) => {
     const status = err.status || 500;
+    if (status >= 500) console.error('Request failed:', err.name, err.message);
     if (req.path.startsWith('/api/')) return res.status(status).json({ error: status === 404 ? 'Not found' : 'Request failed' });
     const template = status === 404 ? '404' : '500';
     const context = {
