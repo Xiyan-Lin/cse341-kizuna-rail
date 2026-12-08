@@ -1,3 +1,4 @@
+import Trip from '../models/schemas/trips.js';
 import { seedRoles } from './roles.js';
 import trips from './seeds/trips.json' with { type: 'json' };
 import schedules from './seeds/schedules.json' with { type: 'json' };
@@ -24,6 +25,7 @@ const initializeDatabase = async (db) => {
     await collection.insertMany(documents);
   }
 
+  await Trip.createIndexes();
   await seedRoles();
 
   const confirmations = db.collection('confirmations');

@@ -1,5 +1,8 @@
 const fetchTrips = async (options = {}, fetcher = fetch) => {
     const params = new URLSearchParams({ page: String(options.page ?? 1), limit: String(options.limit ?? 10) });
+    for (const key of ['q', 'region', 'season']) {
+        if (options[key] && options[key] !== 'all') params.set(key, options[key]);
+    }
     const response = await fetcher('/api/trips?' + params.toString());
     if (!response.ok) throw new Error(`Trips request failed (${response.status})`);
     const payload = await response.json();
@@ -46,6 +49,11 @@ const initTripsCatalog = () => {
     const previous = document.getElementById('trips-previous');
     const next = document.getElementById('trips-next');
     const summary = document.getElementById('trips-page-summary');
+    const form = document.getElementById('trip-search-form');
+    const keyword = document.getElementById('trip-keyword');
+    const region = document.getElementById('trip-region-filter');
+    const season = document.getElementById('trip-season-filter');
+    let criteria = {};
     let page = 1;
     let requestId = 0;
     const load = async (requestedPage) => {
@@ -56,7 +64,7 @@ const initTripsCatalog = () => {
         previous.disabled = true;
         next.disabled = true;
         try {
-            const { data, pagination } = await fetchTrips({ page: requestedPage, limit: 10 });
+            const { data, pagination } = await fetchTrips({ page: requestedPage, limit: 10, ...criteria });
             if (id !== requestId) return;
             page = pagination.page;
             renderTrips(data, list, template);
@@ -76,6 +84,20 @@ const initTripsCatalog = () => {
     };
     previous.addEventListener('click', () => load(page - 1));
     next.addEventListener('click', () => load(page + 1));
+    const applyFilters = () => {
+        criteria = { q: keyword.value.trim(), region: region.value, season: season.value };
+        load(1);
+    };
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        applyFilters();
+    });
+    region.addEventListener('change', applyFilters);
+    season.addEventListener('change', applyFilters);
+    document.getElementById('trip-clear').addEventListener('click', () => {
+        form.reset();
+        applyFilters();
+    });
     load(1);
 };
 if (typeof document !== 'undefined') initTripsCatalog();
