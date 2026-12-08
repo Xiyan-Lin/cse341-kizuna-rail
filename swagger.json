@@ -3,7 +3,7 @@
   "info": {
     "title": "Kizuna Rail API",
     "version": "1.0.0",
-    "description": "W03 independent Trips feature"
+    "description": "Kizuna Rail Trips and Core Authentication"
   },
   "servers": [
     {
@@ -86,9 +86,68 @@
           }
         }
       }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "kizuna.sid",
+        "description": "Sign in at /login in the same browser before executing protected requests."
+      }
     }
   },
   "paths": {
+    "/api/account": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Current signed-in user",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Safe user information"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          }
+        }
+      }
+    },
+    "/api/admin/status": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Admin-only status",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Admin access granted"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          }
+        }
+      }
+    },
     "/api/trips": {
       "get": {
         "tags": [

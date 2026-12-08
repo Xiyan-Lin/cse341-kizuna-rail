@@ -1,0 +1,9 @@
+<%- include('./partials/header') %>
+<section class="auth-panel">
+    <h1>My Account</h1>
+    <p>Welcome, <%= user.displayName %>.</p>
+    <p>Role: <%= user.role %></p>
+    <p><a href="/api/account">View account JSON</a></p>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Log out</button></form>
+</section>
+<%- include('./partials/footer') %>
