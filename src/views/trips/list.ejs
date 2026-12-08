@@ -2,14 +2,20 @@
 <h1><%= title %></h1>
 <div id="filters">
     <label for="trip-region-filter">Search by Region:</label>
-    <select id="trip-region-filter"><option value="all">All Regions</option></select>
+    <select id="trip-region-filter" disabled><option value="all">All Regions</option></select>
     <label for="trip-season-filter">Search by Season:</label>
-    <select id="trip-season-filter"><option value="all">Any Season</option></select>
+    <select id="trip-season-filter" disabled><option value="all">Any Season</option></select>
+    <p>Search and filters will be enabled in the next update.</p>
 </div>
 <p id="trips-loading" role="status">Loading trips...</p>
 <p id="trips-error" role="alert" hidden></p>
 <p id="trips-empty" role="status" hidden>No trips match your filters.</p>
 <div class="routes-grid" id="trips-list"></div>
+<nav aria-label="Trip pagination">
+    <button type="button" id="trips-previous" disabled>Previous</button>
+    <span id="trips-page-summary" role="status"></span>
+    <button type="button" id="trips-next" disabled>Next</button>
+</nav>
 <template id="trip-card-template">
     <div class="route-card">
         <div class="route-header">

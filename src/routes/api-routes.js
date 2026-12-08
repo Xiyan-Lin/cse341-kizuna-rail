@@ -45,29 +45,156 @@ router.get('/api/admin/status', requireApiRole('admin'), adminStatusApi);
 
 /**
  * @openapi
- * /api/trips:
- *   get:
- *     tags: [Trips]
- *     summary: List trips
- *     responses:
- *       '200':
- *         description: All trips
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               required: [trips]
- *               properties:
- *                 trips:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/Trip'
- *       '500':
- *         description: Unexpected server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
+ * {
+ *   "/api/trips": {
+ *     "get": {
+ *       "tags": [
+ *         "Trips"
+ *       ],
+ *       "summary": "List paginated trips",
+ *       "parameters": [
+ *         {
+ *           "name": "page",
+ *           "in": "query",
+ *           "schema": {
+ *             "type": "integer",
+ *             "default": 1,
+ *             "minimum": 1,
+ *             "maximum": 100000
+ *           }
+ *         },
+ *         {
+ *           "name": "limit",
+ *           "in": "query",
+ *           "schema": {
+ *             "type": "integer",
+ *             "default": 10,
+ *             "minimum": 1,
+ *             "maximum": 50
+ *           }
+ *         },
+ *         {
+ *           "name": "sort",
+ *           "in": "query",
+ *           "schema": {
+ *             "type": "string",
+ *             "enum": [
+ *               "id",
+ *               "name",
+ *               "distance",
+ *               "region",
+ *               "bestSeason"
+ *             ],
+ *             "default": "name"
+ *           }
+ *         },
+ *         {
+ *           "name": "order",
+ *           "in": "query",
+ *           "schema": {
+ *             "type": "string",
+ *             "enum": [
+ *               "asc",
+ *               "desc"
+ *             ],
+ *             "default": "asc"
+ *           }
+ *         }
+ *       ],
+ *       "responses": {
+ *         "200": {
+ *           "description": "Paged trips and metadata",
+ *           "content": {
+ *             "application/json": {
+ *               "schema": {
+ *                 "type": "object",
+ *                 "required": [
+ *                   "data",
+ *                   "pagination"
+ *                 ],
+ *                 "properties": {
+ *                   "data": {
+ *                     "type": "array",
+ *                     "items": {
+ *                       "$ref": "#/components/schemas/Trip"
+ *                     }
+ *                   },
+ *                   "pagination": {
+ *                     "type": "object",
+ *                     "required": [
+ *                       "page",
+ *                       "limit",
+ *                       "totalItems",
+ *                       "totalPages",
+ *                       "hasNextPage",
+ *                       "hasPreviousPage"
+ *                     ],
+ *                     "properties": {
+ *                       "page": {
+ *                         "type": "integer"
+ *                       },
+ *                       "limit": {
+ *                         "type": "integer"
+ *                       },
+ *                       "totalItems": {
+ *                         "type": "integer"
+ *                       },
+ *                       "totalPages": {
+ *                         "type": "integer"
+ *                       },
+ *                       "hasNextPage": {
+ *                         "type": "boolean"
+ *                       },
+ *                       "hasPreviousPage": {
+ *                         "type": "boolean"
+ *                       }
+ *                     }
+ *                   }
+ *                 }
+ *               }
+ *             }
+ *           }
+ *         },
+ *         "400": {
+ *           "description": "Invalid query parameters",
+ *           "content": {
+ *             "application/json": {
+ *               "schema": {
+ *                 "type": "object",
+ *                 "properties": {
+ *                   "errors": {
+ *                     "type": "array",
+ *                     "items": {
+ *                       "type": "object",
+ *                       "properties": {
+ *                         "field": {
+ *                           "type": "string"
+ *                         },
+ *                         "message": {
+ *                           "type": "string"
+ *                         }
+ *                       }
+ *                     }
+ *                   }
+ *                 }
+ *               }
+ *             }
+ *           }
+ *         },
+ *         "500": {
+ *           "description": "Unexpected server error",
+ *           "content": {
+ *             "application/json": {
+ *               "schema": {
+ *                 "$ref": "#/components/schemas/Error"
+ *               }
+ *             }
+ *           }
+ *         }
+ *       }
+ *     }
+ *   }
+ * }
  */
 router.get('/api/trips', getAllTrips);
 /**

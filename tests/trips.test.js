@@ -8,8 +8,47 @@ describe('W03 Trips feature', () => {
         const response = await request(app).get('/api/trips');
         expect(response.status).toBe(200);
         expect(response.headers['content-type']).toContain('application/json');
-        expect(response.body.trips).toHaveLength(6);
-        expect(response.body.trips).toEqual(expect.arrayContaining([expect.objectContaining({ id: firstId })]));
+        expect(response.body.data).toHaveLength(6);
+        expect(response.body.pagination).toEqual({ page: 1, limit: 10, totalItems: 6, totalPages: 1, hasNextPage: false, hasPreviousPage: false });
+        expect(response.body.data).toEqual(expect.arrayContaining([expect.objectContaining({ id: firstId })]));
+    });
+    test('pages contain different records and accurate metadata', async () => {
+        const first = await request(app).get('/api/trips?page=1&limit=2');
+        const second = await request(app).get('/api/trips?page=2&limit=2');
+        expect(first.status).toBe(200);
+        expect(second.status).toBe(200);
+        expect(first.body.data).toHaveLength(2);
+        expect(second.body.data).toHaveLength(2);
+        expect(first.body.data.map(x => x.id).filter(id => second.body.data.some(x => x.id === id))).toEqual([]);
+        expect(second.body.pagination).toEqual({ page: 2, limit: 2, totalItems: 6, totalPages: 3, hasNextPage: true, hasPreviousPage: true });
+    });
+    test('last page and out of range', async () => {
+        const last = await request(app).get('/api/trips?page=2&limit=4');
+        expect(last.body.data).toHaveLength(2);
+        expect(last.body.pagination.hasNextPage).toBe(false);
+        const beyond = await request(app).get('/api/trips?page=4&limit=4');
+        expect(beyond.status).toBe(200);
+        expect(beyond.body.data).toEqual([]);
+    });
+    test('rejects invalid pagination and sort values', async () => {
+        for (const query of ['page=0','page=abc','page=1.5','page=100001','limit=0','limit=51','limit=2&limit=3','sort=password','order=no','unknown=1']) {
+            const response = await request(app).get('/api/trips?' + query);
+            expect(response.status).toBe(400);
+            expect(response.body.errors[0].field).toBeTruthy();
+        }
+    });
+    test('accepts maximum limit and sorts in either direction', async () => {
+        const asc = await request(app).get('/api/trips?limit=50&sort=id&order=asc');
+        const desc = await request(app).get('/api/trips?limit=50&sort=id&order=desc');
+        expect(asc.status).toBe(200);
+        expect(desc.body.data.map(x => x.id)).toEqual(asc.body.data.map(x => x.id).reverse());
+    });
+    test('empty collection returns successful empty results', async () => {
+        await Trip.deleteMany({});
+        const response = await request(app).get('/api/trips');
+        expect(response.status).toBe(200);
+        expect(response.body.data).toEqual([]);
+        expect(response.body.pagination.totalPages).toBe(0);
     });
     test('returns one trip', async () => {
         const response = await request(app).get(`/api/trips/${firstId}`);
