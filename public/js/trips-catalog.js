@@ -1,7 +1,7 @@
 const fetchTrips = async (options = {}, fetcher = fetch) => {
     const params = new URLSearchParams({ page: String(options.page ?? 1), limit: String(options.limit ?? 10) });
     for (const key of ['q', 'region', 'season']) {
-        if (options[key] && options[key] !== 'all') params.set(key, options[key]);
+        if (options[key] && (key === 'q' || options[key] !== 'all')) params.set(key, options[key]);
     }
     const response = await fetcher('/api/trips?' + params.toString());
     if (!response.ok) throw new Error(`Trips request failed (${response.status})`);
