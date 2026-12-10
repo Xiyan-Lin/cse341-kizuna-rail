@@ -50,6 +50,46 @@ describe('W03 Trips feature', () => {
         expect(response.body.data).toEqual([]);
         expect(response.body.pagination.totalPages).toBe(0);
     });
+    test('search matches names and descriptions', async () => {
+        for (const term of ['Panorama', 'villages']) {
+            const response = await request(app).get('/api/trips').query({ q: term });
+            expect(response.status).toBe(200);
+            expect(response.body.data.map(x => x.id)).toContain(firstId);
+            expect(response.body.query.q).toBe(term);
+        }
+    });
+    test('region and season exact filters work separately and together', async () => {
+        for (const query of [{region:'central'}, {season:'autumn'}, {region:'central',season:'autumn'}]) {
+            const response = await request(app).get('/api/trips').query(query);
+            expect(response.status).toBe(200);
+            expect(response.body.data.length).toBeGreaterThan(0);
+            expect(response.body.data.every(x => (!query.region || x.region === query.region) && (!query.season || x.bestSeason === query.season))).toBe(true);
+        }
+    });
+    test('combined search and filters count only matches', async () => {
+        const response = await request(app).get('/api/trips').query({q:'Alps',region:'central',season:'autumn',limit:1});
+        expect(response.status).toBe(200);
+        expect(response.body.data).toHaveLength(1);
+        expect(response.body.pagination.totalItems).toBe(2);
+        expect(response.body.pagination.totalPages).toBe(2);
+        const second = await request(app).get('/api/trips').query({q:'Alps',region:'central',season:'autumn',limit:1,page:2});
+        expect(second.status).toBe(200);
+        expect(second.body.data).toHaveLength(1);
+        expect(second.body.data[0].id).not.toBe(response.body.data[0].id);
+    });
+    test('no match returns 200 and zero count', async () => {
+        const response = await request(app).get('/api/trips?q=zzzznomatch');
+        expect(response.status).toBe(200);
+        expect(response.body.data).toEqual([]);
+        expect(response.body.pagination.totalItems).toBe(0);
+    });
+    test('invalid search and filters return 400', async () => {
+        for (const query of ['q=','q=%20','q=a&q=b','q='+ 'a'.repeat(101),'region=unknown','season=all','region=central&region=kansai']) {
+            const response = await request(app).get('/api/trips?' + query);
+            expect(response.status).toBe(400);
+            expect(response.body.errors[0].field).toBeTruthy();
+        }
+    });
     test('returns one trip', async () => {
         const response = await request(app).get(`/api/trips/${firstId}`);
         expect(response.status).toBe(200);

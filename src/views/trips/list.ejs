@@ -1,12 +1,17 @@
 <%- include('../partials/header') %>
 <h1><%= title %></h1>
+<form id="trip-search-form">
 <div id="filters">
+    <label for="trip-keyword">Keyword:</label>
+    <input id="trip-keyword" type="search" maxlength="100" placeholder="Search trips">
     <label for="trip-region-filter">Search by Region:</label>
-    <select id="trip-region-filter" disabled><option value="all">All Regions</option></select>
+    <select id="trip-region-filter"><option value="all">All Regions</option><option value="central">Central</option><option value="northern">Northern</option><option value="kansai">Kansai</option><option value="hokkaido">Hokkaido</option></select>
     <label for="trip-season-filter">Search by Season:</label>
-    <select id="trip-season-filter" disabled><option value="all">Any Season</option></select>
-    <p>Search and filters will be enabled in the next update.</p>
+    <select id="trip-season-filter"><option value="all">Any Season</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select>
+    <button type="submit">Search</button>
+    <button type="button" id="trip-clear">Clear</button>
 </div>
+</form>
 <p id="trips-loading" role="status">Loading trips...</p>
 <p id="trips-error" role="alert" hidden></p>
 <p id="trips-empty" role="status" hidden>No trips match your filters.</p>

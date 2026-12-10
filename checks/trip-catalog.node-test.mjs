@@ -25,3 +25,19 @@ test('HTTP error is rejected', async () => {
 test('invalid payload is rejected', async () => {
     await assert.rejects(fetchTrips({}, async () => ({ ok: true, json: async () => ({ data: [] }) })), /Invalid trips response/);
 });
+test('search and filters are encoded and kept when paging', async () => {
+    await fetchTrips({ page: 2, q: 'Alpine Express', region: 'central', season: 'autumn' }, async url => {
+        const params = new URL(url, 'http://localhost').searchParams;
+        assert.equal(params.get('page'), '2');
+        assert.equal(params.get('q'), 'Alpine Express');
+        assert.equal(params.get('region'), 'central');
+        assert.equal(params.get('season'), 'autumn');
+        return { ok: true, json: async () => payload };
+    });
+});
+test('all filters and blank keyword are omitted', async () => {
+    await fetchTrips({ q: '', region: 'all', season: 'all' }, async url => {
+        assert.equal(url, '/api/trips?page=1&limit=10');
+        return { ok: true, json: async () => payload };
+    });
+});
