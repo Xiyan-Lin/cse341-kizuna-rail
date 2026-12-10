@@ -1,12 +1,15 @@
-const filterTrips = (trips, region = 'all', season = 'all') => trips.filter(
-    (trip) => (region === 'all' || trip.region === region) && (season === 'all' || trip.bestSeason === season)
-);
-const fetchTrips = async (fetcher = fetch) => {
-    const response = await fetcher('/api/trips');
+const fetchTrips = async (options = {}, fetcher = fetch) => {
+    const params = new URLSearchParams({ page: String(options.page ?? 1), limit: String(options.limit ?? 10) });
+    const response = await fetcher('/api/trips?' + params.toString());
     if (!response.ok) throw new Error(`Trips request failed (${response.status})`);
     const payload = await response.json();
-    if (!Array.isArray(payload.trips)) throw new Error('Invalid trips response');
-    return payload.trips;
+    if (!Array.isArray(payload.data) || !payload.pagination ||
+        !Number.isInteger(payload.pagination.totalItems) ||
+        !Number.isInteger(payload.pagination.totalPages) ||
+        !Number.isInteger(payload.pagination.page) ||
+        typeof payload.pagination.hasNextPage !== 'boolean' ||
+        typeof payload.pagination.hasPreviousPage !== 'boolean') throw new Error('Invalid trips response');
+    return payload;
 };
 const renderTrips = (trips, list, template) => {
     const fragment = document.createDocumentFragment();
@@ -32,49 +35,48 @@ const renderTrips = (trips, list, template) => {
     }
     list.replaceChildren(fragment);
 };
-const fillFilter = (select, values, requested) => {
-    for (const value of [...new Set(values)].filter(Boolean).sort()) {
-        const option = document.createElement('option');
-        option.value = value;
-        option.textContent = value.charAt(0).toUpperCase() + value.slice(1);
-        select.appendChild(option);
-    }
-    if (Array.from(select.options).some((option) => option.value === requested)) select.value = requested;
-};
-const initTripsCatalog = async () => {
+
+const initTripsCatalog = () => {
     const list = document.getElementById('trips-list');
     const template = document.getElementById('trip-card-template');
     if (!list || !template) return;
     const loading = document.getElementById('trips-loading');
     const errorMessage = document.getElementById('trips-error');
     const empty = document.getElementById('trips-empty');
-    const region = document.getElementById('trip-region-filter');
-    const season = document.getElementById('trip-season-filter');
-    try {
-        const trips = await fetchTrips();
-        const query = new URLSearchParams(window.location.search);
-        fillFilter(region, trips.map((trip) => trip.region), query.get('region'));
-        fillFilter(season, trips.map((trip) => trip.bestSeason), query.get('season'));
-        const update = () => {
-            const visible = filterTrips(trips, region.value, season.value);
-            renderTrips(visible, list, template);
-            empty.hidden = visible.length !== 0;
-            const url = new URL(window.location.href);
-            for (const [key, value] of [['region', region.value], ['season', season.value]]) {
-                if (value === 'all') url.searchParams.delete(key);
-                else url.searchParams.set(key, value);
-            }
-            window.history.replaceState(null, '', url);
-        };
-        region.addEventListener('change', update);
-        season.addEventListener('change', update);
-        update();
-    } catch (error) {
-        errorMessage.hidden = false;
-        errorMessage.textContent = 'Unable to load trips. Please refresh and try again.';
-    } finally {
-        loading.hidden = true;
-    }
+    const previous = document.getElementById('trips-previous');
+    const next = document.getElementById('trips-next');
+    const summary = document.getElementById('trips-page-summary');
+    let page = 1;
+    let requestId = 0;
+    const load = async (requestedPage) => {
+        const id = ++requestId;
+        loading.hidden = false;
+        errorMessage.hidden = true;
+        empty.hidden = true;
+        previous.disabled = true;
+        next.disabled = true;
+        try {
+            const { data, pagination } = await fetchTrips({ page: requestedPage, limit: 10 });
+            if (id !== requestId) return;
+            page = pagination.page;
+            renderTrips(data, list, template);
+            empty.hidden = data.length !== 0;
+            summary.textContent = `Page ${pagination.totalPages ? page : 0} of ${pagination.totalPages} — ${pagination.totalItems} trips`;
+            previous.disabled = !pagination.hasPreviousPage;
+            next.disabled = !pagination.hasNextPage;
+        } catch (error) {
+            if (id !== requestId) return;
+            list.replaceChildren();
+            summary.textContent = '';
+            errorMessage.hidden = false;
+            errorMessage.textContent = 'Unable to load trips. Please refresh and try again.';
+        } finally {
+            if (id === requestId) loading.hidden = true;
+        }
+    };
+    previous.addEventListener('click', () => load(page - 1));
+    next.addEventListener('click', () => load(page + 1));
+    load(1);
 };
 if (typeof document !== 'undefined') initTripsCatalog();
-export { filterTrips, fetchTrips };
+export { fetchTrips };

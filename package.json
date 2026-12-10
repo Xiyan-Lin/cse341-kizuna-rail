@@ -22,7 +22,8 @@
     "swagger": "node swagger.js",
     "test:catalog": "node --test checks/trip-catalog.node-test.mjs",
     "db:roles": "node --env-file=.env src/db/seed-roles.js",
-    "db:admin": "node --env-file=.env src/db/create-admin.js"
+    "db:admin": "node --env-file=.env src/db/create-admin.js",
+    "db:demo:w05": "node --env-file=.env src/db/seed-w05-demo.js"
   },
   "type": "module",
   "version": "1.0.0",

@@ -1,26 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterTrips, fetchTrips } from '../public/js/trips-catalog.js';
-const sample = [
-    { id: 'a', region: 'central', bestSeason: 'autumn' },
-    { id: 'b', region: 'kansai', bestSeason: 'spring' },
-    { id: 'c', region: 'central', bestSeason: 'spring' }
-];
-test('all trips remain visible without filters', () => assert.deepEqual(filterTrips(sample), sample));
-test('region filter', () => assert.deepEqual(filterTrips(sample, 'central').map(x => x.id), ['a','c']));
-test('season filter', () => assert.deepEqual(filterTrips(sample, 'all', 'spring').map(x => x.id), ['b','c']));
-test('combined filters', () => assert.deepEqual(filterTrips(sample, 'central', 'spring').map(x => x.id), ['c']));
-test('empty result', () => assert.deepEqual(filterTrips(sample, 'hokkaido'), []));
-test('fetch uses JSON endpoint', async () => {
-    const actual = await fetchTrips(async (url) => {
-        assert.equal(url, '/api/trips');
-        return { ok: true, json: async () => ({ trips: sample }) };
+import { fetchTrips } from '../public/js/trips-catalog.js';
+const payload = { data: [{ id: 'a' }], pagination: { page: 1, limit: 10, totalItems: 1, totalPages: 1, hasNextPage: false, hasPreviousPage: false } };
+test('default request uses page one and limit ten', async () => {
+    const actual = await fetchTrips({}, async url => {
+        assert.equal(url, '/api/trips?page=1&limit=10');
+        return { ok: true, json: async () => payload };
     });
-    assert.deepEqual(actual, sample);
+    assert.deepEqual(actual, payload);
+});
+test('requested page is sent to the API', async () => {
+    await fetchTrips({ page: 2, limit: 10 }, async url => {
+        assert.equal(url, '/api/trips?page=2&limit=10');
+        return { ok: true, json: async () => payload };
+    });
+});
+test('empty results are valid', async () => {
+    const empty = { ...payload, data: [], pagination: { ...payload.pagination, totalItems: 0, totalPages: 0 } };
+    assert.deepEqual(await fetchTrips({}, async () => ({ ok: true, json: async () => empty })), empty);
 });
 test('HTTP error is rejected', async () => {
-    await assert.rejects(fetchTrips(async () => ({ ok: false, status: 500 })), /500/);
+    await assert.rejects(fetchTrips({}, async () => ({ ok: false, status: 500 })), /500/);
 });
 test('invalid payload is rejected', async () => {
-    await assert.rejects(fetchTrips(async () => ({ ok: true, json: async () => ({}) })), /Invalid trips response/);
+    await assert.rejects(fetchTrips({}, async () => ({ ok: true, json: async () => ({ data: [] }) })), /Invalid trips response/);
 });
