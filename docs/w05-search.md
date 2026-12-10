@@ -1,0 +1,3 @@
+# Feature Set 1 — Search and filtering
+Issue #6 builds on #5. Run npm run db:index:trips on the existing isolated W05 database before testing; no import or deletion required. Search uses MongoDB text index over name and description (word-based, not arbitrary substring). Exact region and season filters combine with search before count and paging. The browser resets page to 1 when criteria change and ignores stale responses.
+Verify q=Alps, region=central, season=autumn separately and together; q=zzzznomatch returns 200 with empty data; invalid region or repeated q returns 400. Verify browser search, clear, next and previous. Run swagger, lint, catalog and integration tests; local execution pending.

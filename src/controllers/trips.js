@@ -11,7 +11,7 @@ const positiveInteger = (value, fallback, max) => {
 export const parseTripQuery = (query) => {
     const errors = [];
     for (const key of Object.keys(query)) {
-        if (!['page', 'limit', 'sort', 'order'].includes(key)) errors.push({ field: key, message: 'Unsupported query parameter.' });
+        if (!['page', 'limit', 'sort', 'order', 'q', 'region', 'season'].includes(key)) errors.push({ field: key, message: 'Unsupported query parameter.' });
     }
     const page = positiveInteger(query.page, 1, 100000);
     const limit = positiveInteger(query.limit, 10, 50);
@@ -21,15 +21,38 @@ export const parseTripQuery = (query) => {
     if (limit === null) errors.push({ field: 'limit', message: 'limit must be an integer from 1 to 50.' });
     if (!allowedSortFields.includes(sort)) errors.push({ field: 'sort', message: 'Unsupported sort field.' });
     if (!['asc', 'desc'].includes(order)) errors.push({ field: 'order', message: 'order must be asc or desc.' });
-    return { errors, page, limit, sort, order };
+    const filter = {};
+    const applied = { sort, order };
+    if (query.q !== undefined) {
+        if (typeof query.q !== 'string' || !query.q.trim() || query.q.trim().length > 100) {
+            errors.push({ field: 'q', message: 'q must contain 1 to 100 characters.' });
+        } else {
+            applied.q = query.q.trim();
+            filter.$text = { $search: applied.q };
+        }
+    }
+    for (const [key, field, allowed] of [
+        ['region', 'region', ['central', 'northern', 'kansai', 'hokkaido']],
+        ['season', 'bestSeason', ['spring', 'summer', 'autumn', 'winter']]
+    ]) {
+        if (query[key] !== undefined) {
+            if (!allowed.includes(query[key])) errors.push({ field: key, message: 'Unsupported ' + key + '.' });
+            else {
+                applied[key] = query[key];
+                filter[field] = query[key];
+            }
+        }
+    }
+    return { errors, page, limit, sort, order, filter, applied };
 };
 export const getAllTrips = async (req, res) => {
     try {
-        const { errors, page, limit, sort, order } = parseTripQuery(req.query);
+        const { errors, page, limit, sort, order, filter, applied } = parseTripQuery(req.query);
         if (errors.length) return res.status(400).json({ errors });
-        const { data, totalItems } = await getPaginatedTrips({ page, limit, sort, order: order === 'desc' ? -1 : 1 });
+        const { data, totalItems } = await getPaginatedTrips({ page, limit, sort, order: order === 'desc' ? -1 : 1, filter });
         return res.status(200).json({
             data,
+            query: applied,
             pagination: {
                 page, limit, totalItems,
                 totalPages: Math.ceil(totalItems / limit),

@@ -13,4 +13,5 @@ const tripSchema = new mongoose.Schema({
     operatingMonths: { type: [{ type: Number, min: 1, max: 12, validate: Number.isInteger }], default: [] },
     imageUrl: String
 }, { collection: 'trips', versionKey: false });
+tripSchema.index({ name: 'text', description: 'text' });
 export default mongoose.model('Trip', tripSchema);

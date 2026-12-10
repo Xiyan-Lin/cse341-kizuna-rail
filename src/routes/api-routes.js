@@ -51,7 +51,7 @@ router.get('/api/admin/status', requireApiRole('admin'), adminStatusApi);
  *       "tags": [
  *         "Trips"
  *       ],
- *       "summary": "List paginated trips",
+ *       "summary": "Search and filter paginated trips",
  *       "parameters": [
  *         {
  *           "name": "page",
@@ -99,6 +99,42 @@ router.get('/api/admin/status', requireApiRole('admin'), adminStatusApi);
  *             ],
  *             "default": "asc"
  *           }
+ *         },
+ *         {
+ *           "name": "q",
+ *           "in": "query",
+ *           "description": "MongoDB text search of trip names and descriptions",
+ *           "schema": {
+ *             "type": "string",
+ *             "minLength": 1,
+ *             "maxLength": 100
+ *           }
+ *         },
+ *         {
+ *           "name": "region",
+ *           "in": "query",
+ *           "schema": {
+ *             "type": "string",
+ *             "enum": [
+ *               "central",
+ *               "northern",
+ *               "kansai",
+ *               "hokkaido"
+ *             ]
+ *           }
+ *         },
+ *         {
+ *           "name": "season",
+ *           "in": "query",
+ *           "schema": {
+ *             "type": "string",
+ *             "enum": [
+ *               "spring",
+ *               "summer",
+ *               "autumn",
+ *               "winter"
+ *             ]
+ *           }
  *         }
  *       ],
  *       "responses": {
@@ -110,7 +146,8 @@ router.get('/api/admin/status', requireApiRole('admin'), adminStatusApi);
  *                 "type": "object",
  *                 "required": [
  *                   "data",
- *                   "pagination"
+ *                   "pagination",
+ *                   "query"
  *                 ],
  *                 "properties": {
  *                   "data": {
@@ -147,6 +184,30 @@ router.get('/api/admin/status', requireApiRole('admin'), adminStatusApi);
  *                       },
  *                       "hasPreviousPage": {
  *                         "type": "boolean"
+ *                       }
+ *                     }
+ *                   },
+ *                   "query": {
+ *                     "type": "object",
+ *                     "required": [
+ *                       "sort",
+ *                       "order"
+ *                     ],
+ *                     "properties": {
+ *                       "q": {
+ *                         "type": "string"
+ *                       },
+ *                       "region": {
+ *                         "type": "string"
+ *                       },
+ *                       "season": {
+ *                         "type": "string"
+ *                       },
+ *                       "sort": {
+ *                         "type": "string"
+ *                       },
+ *                       "order": {
+ *                         "type": "string"
  *                       }
  *                     }
  *                   }

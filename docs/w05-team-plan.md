@@ -1,0 +1,4 @@
+# W05 independent coordination proposal
+W04 PR #4 was merged; no outstanding PR existed before W05 work. W05 self-reviews were submitted. Feature Set 1: Trip List, proposed owner Xiyan Lin. Part 1 Issue #5, part 2 Issue #6. No teammate assignments or approvals are asserted.
+Shared parameters: page, limit, q, sort, order; region and season for Trips. Default page 1, limit 10, maximum 50. Response data and pagination metadata (page, limit, totalItems, totalPages, hasNextPage, hasPreviousPage); part 2 also includes query metadata. Validate all inputs, return 400 for invalid parameters, 200 empty data for no matches. Coordinate shared /api/trips changes with Trips Admin owner if working in team repository.
+Notify instructor/team according to approved makeup arrangement; complete Canvas coordination quiz honestly.
