@@ -41,3 +41,10 @@ test('all filters and blank keyword are omitted', async () => {
         return { ok: true, json: async () => payload };
     });
 });
+
+test('literal all keyword is sent but all filter options are omitted', async () => {
+    await fetchTrips({ q: 'all', region: 'all', season: 'all' }, async url => {
+        assert.equal(url, '/api/trips?page=1&limit=10&q=all');
+        return { ok: true, json: async () => payload };
+    });
+});
